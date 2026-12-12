@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
-namespace EcpRemote.Core;
+namespace ScreenHub.Core;
 
 public static class WakeOnLan
 {

@@ -3,6 +3,6 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>EcpRemote.Core</RootNamespace>
+    <RootNamespace>ScreenHub.Core</RootNamespace>
   </PropertyGroup>
 </Project>

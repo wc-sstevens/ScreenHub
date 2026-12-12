@@ -1,4 +1,4 @@
-namespace EcpRemote.Core;
+namespace ScreenHub.Core;
 
 public sealed class FolderNode
 {

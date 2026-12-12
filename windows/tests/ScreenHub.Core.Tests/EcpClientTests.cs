@@ -1,7 +1,7 @@
 using System.Net;
 using Xunit;
 
-namespace EcpRemote.Core.Tests;
+namespace ScreenHub.Core.Tests;
 
 public class EcpClientTests
 {

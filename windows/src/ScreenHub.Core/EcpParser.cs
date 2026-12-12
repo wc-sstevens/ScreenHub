@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace EcpRemote.Core;
+namespace ScreenHub.Core;
 
 public static class EcpParser
 {

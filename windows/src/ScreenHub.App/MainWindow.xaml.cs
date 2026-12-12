@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using EcpRemote.Core;
+using ScreenHub.Core;
 
-namespace EcpRemote.App;
+namespace ScreenHub.App;
 
 public partial class MainWindow : Window
 {

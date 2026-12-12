@@ -6,12 +6,17 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <RootNamespace>EcpRemote.App</RootNamespace>
-    <AssemblyName>EcpRemote</AssemblyName>
+    <RootNamespace>ScreenHub.App</RootNamespace>
+    <AssemblyName>ScreenHub</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>0.1.0</Version>
+    <ApplicationIcon>screenhub.ico</ApplicationIcon>
+    <Product>ScreenHub</Product>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\EcpRemote.Core\EcpRemote.Core.csproj" />
+    <Resource Include="screenhub.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ScreenHub.Core\ScreenHub.Core.csproj" />
   </ItemGroup>
 </Project>

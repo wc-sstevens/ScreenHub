@@ -1,7 +1,7 @@
 using System.IO;
 using System.Windows.Media.Imaging;
 
-namespace EcpRemote.App;
+namespace ScreenHub.App;
 
 public sealed class AppTile
 {

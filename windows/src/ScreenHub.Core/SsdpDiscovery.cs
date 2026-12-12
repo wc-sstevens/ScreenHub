@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
-namespace EcpRemote.Core;
+namespace ScreenHub.Core;
 
 /// <summary>SSDP M-SEARCH for <c>roku:ecp</c>, a port of SSDPDiscovery.swift.</summary>
 public static class SsdpDiscovery

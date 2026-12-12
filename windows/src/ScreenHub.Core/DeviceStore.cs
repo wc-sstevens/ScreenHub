@@ -1,8 +1,8 @@
 using System.Text.Json;
 
-namespace EcpRemote.Core;
+namespace ScreenHub.Core;
 
-/// <summary>Saved devices as JSON, by default under %APPDATA%\EcpRemote.</summary>
+/// <summary>Saved devices as JSON, by default under %APPDATA%\ScreenHub.</summary>
 public sealed class DeviceStore
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
@@ -11,7 +11,7 @@ public sealed class DeviceStore
     public DeviceStore(string? path = null)
     {
         _path = path ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "EcpRemote", "devices.json");
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ScreenHub", "devices.json");
     }
 
     public List<RokuDevice> Load()

@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace EcpRemote.App;
+namespace ScreenHub.App;
 
 public partial class App : Application
 {

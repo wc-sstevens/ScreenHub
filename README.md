@@ -20,7 +20,7 @@ A free Roku remote for your Apple devices, with no ads.
 
 ## Windows
 
-This fork adds a separate Windows desktop remote under [`windows/`](./windows/README.md), built with .NET 8 and WPF. It is not branded as Roam.
+This fork adds a separate Windows desktop remote under [`windows/`](./windows/README.md), called ScreenHub and built with .NET 8 and WPF. It is not branded as Roam.
 
 ## Voice Search
 

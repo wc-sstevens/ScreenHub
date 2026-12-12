@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace EcpRemote.Core.Tests;
+namespace ScreenHub.Core.Tests;
 
 internal sealed class FakeHandler : HttpMessageHandler
 {

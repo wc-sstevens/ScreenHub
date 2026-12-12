@@ -1,9 +1,9 @@
-<Application x:Class="EcpRemote.App.App"
+<Application x:Class="ScreenHub.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
   <Application.Resources>
-    <SolidColorBrush x:Key="Accent" Color="#5B3FD1"/>
+    <SolidColorBrush x:Key="Accent" Color="#3B3FD8"/>
     <SolidColorBrush x:Key="Panel" Color="#F4F3F8"/>
     <Style x:Key="RemoteButton" TargetType="Button">
       <Setter Property="Margin" Value="4"/>

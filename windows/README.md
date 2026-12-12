@@ -1,11 +1,13 @@
-# Windows app
+# ScreenHub for Windows
+
+<img src="./assets/screenhub-logo-512.png" alt="ScreenHub logo" width="128">
 
 A Windows desktop remote for Roku devices on the local network, built with .NET 8
 and WPF. It talks to devices over the same External Control Protocol (ECP) the
 Apple apps use, ported from `Shared/Backend` to C#.
 
-The app name is a placeholder until a final name is chosen. It does not use the
-Roam name or icon, which are trademarks of the upstream author.
+The Windows app is called ScreenHub and has its own logo (`assets/`). It does
+not use the Roam name or icon, which are trademarks of the upstream author.
 
 ## Features
 
@@ -23,7 +25,7 @@ Roam name or icon, which are trademarks of the upstream author.
 - Folders: put TVs in nested folders such as `Courthouse/Floor 2`, create empty
   folders ahead of time, rename or delete folders (their TVs move up a level),
   and filter the tree by TV or folder name. Right-click a TV or folder for these.
-- Devices and folders are saved to `%APPDATA%\EcpRemote\devices.json`
+- Devices and folders are saved to `%APPDATA%\ScreenHub\devices.json`
 
 A device that answers HTTP 403 has "Control by mobile apps" limited. On the TV,
 open Settings > System > Advanced system settings > Control by mobile apps and
@@ -33,9 +35,9 @@ choose Permissive.
 
 | Path | What |
 | --- | --- |
-| `src/EcpRemote.Core` | ECP client, SSDP discovery, Wake-on-LAN, device store, folder tree (`net8.0`, no Windows dependency) |
-| `src/EcpRemote.App` | WPF user interface (`net8.0-windows`) |
-| `tests/EcpRemote.Core.Tests` | xUnit tests for the core library, runnable on any OS |
+| `src/ScreenHub.Core` | ECP client, SSDP discovery, Wake-on-LAN, device store, folder tree (`net8.0`, no Windows dependency) |
+| `src/ScreenHub.App` | WPF user interface (`net8.0-windows`) |
+| `tests/ScreenHub.Core.Tests` | xUnit tests for the core library, runnable on any OS |
 
 ## Build
 
@@ -43,14 +45,14 @@ Requires the .NET 8 SDK on Windows.
 
 ```powershell
 cd windows
-dotnet test tests/EcpRemote.Core.Tests
-dotnet run --project src/EcpRemote.App
+dotnet test tests/ScreenHub.Core.Tests
+dotnet run --project src/ScreenHub.App
 ```
 
 Single-file build that runs without .NET installed:
 
 ```powershell
-dotnet publish src/EcpRemote.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+dotnet publish src/ScreenHub.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
 ```
 
 The `Windows app` GitHub Actions workflow runs the tests and uploads this build

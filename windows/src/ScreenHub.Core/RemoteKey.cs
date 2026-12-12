@@ -1,4 +1,4 @@
-namespace EcpRemote.Core;
+namespace ScreenHub.Core;
 
 /// <summary>ECP key names, matching RemoteButton.apiValue in the Apple app.</summary>
 public static class RemoteKey

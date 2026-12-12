@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace EcpRemote.Core;
+namespace ScreenHub.Core;
 
 /// <summary>Plain HTTP ECP client, a port of StatelessDeviceAPI.swift and DeviceApi.swift.</summary>
 public sealed class EcpClient
