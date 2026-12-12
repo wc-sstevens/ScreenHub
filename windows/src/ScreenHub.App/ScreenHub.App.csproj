@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>ScreenHub.App</RootNamespace>
+    <AssemblyName>ScreenHub</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+    <ApplicationIcon>screenhub.ico</ApplicationIcon>
+    <Product>ScreenHub</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="screenhub.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ScreenHub.Core\ScreenHub.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -18,6 +18,10 @@ A free Roku remote for your Apple devices, with no ads.
 
 ![Roam on iPhone and Mac](./docs/static/img/screenshots.png)
 
+## Windows
+
+This fork adds a separate Windows desktop remote under [`windows/`](./windows/README.md), called ScreenHub and built with .NET 8 and WPF. It is not branded as Roam.
+
 ## Voice Search
 
 Tap the microphone and say what you want. Roam handles voice in one of two ways:
