@@ -45,4 +45,10 @@ jobs:
           $tag = "${{ github.ref_name }}"
           $zip = "ScreenHub-$($tag.Substring(9))-win-x64.zip"
           Compress-Archive -Path publish/* -DestinationPath $zip
-          gh release create $tag $zip --repo "${{ github.repository }}" --title "ScreenHub for Windows $($tag.Substring(8))" --generate-notes
+          # The release may already exist when it was created through the API, which also creates the tag.
+          gh release view $tag --repo "${{ github.repository }}" 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zip --clobber --repo "${{ github.repository }}"
+          } else {
+            gh release create $tag $zip --repo "${{ github.repository }}" --title "ScreenHub for Windows $($tag.Substring(8))" --generate-notes
+          }
