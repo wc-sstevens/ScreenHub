@@ -151,6 +151,15 @@ actor RoamDataHandler {
 
     @MainActor
     private static func getForShared() -> Self {
+        #if DEBUG
+            if runningInPreview {
+                guard let database = try? RoamDatabase.openVolatile() else {
+                    fatalError("Cannot open isolated preview database")
+                }
+                return self.init(database: database, persistentDatabaseURL: nil,
+                                 persistentLockURL: nil, legacyRootPath: nil)
+            }
+        #endif
         #if DEBUG && os(macOS)
             // A Debug build on a developer Mac can reach the real app group
             // database, and loading test data clears it first.
@@ -710,17 +719,14 @@ actor RoamDataHandler {
         self.notifyDeviceUpdated(deviceId: id, device: device)
     }
 
-    /// Writes only when `name` is not already the device's newest network.
-    func recordSeenNetwork(id: String, name: String) async throws {
+    func recordDeviceProbe(id: String, networkName: String?, info: DeviceInfo?) async throws {
         guard var device = try cachedDeviceData[id] ?? loadDeviceFromDisk(id: id) else {
             throw DataHandlerError.deviceNotFound
         }
-        guard device.recordSeenNetwork(name) else { return }
-
-        try await saveDeviceToDisk(device)
-        cachedDeviceData[id] = device
-
-        self.notifyDeviceUpdated(deviceId: id, device: device)
+        let networkChanged = device.recordSeenNetwork(networkName)
+        let remoteChanged = info.map { device.updateFindRemote(from: $0) } ?? false
+        guard networkChanged || remoteChanged else { return }
+        try await setDeviceDetails(device: device)
     }
 
     func updateDeviceName(id: String, name: String) async throws {
@@ -2134,7 +2140,7 @@ protocol RefreshClient: Sendable {
             device.buildNumber = deviceInfo.buildNumber
             device.supportsAudioSettings = deviceInfo.supportsAudioSettings
             device.supportsPrivateListening = deviceInfo.supportsPrivateListening
-            device.supportsFindRemote = deviceInfo.supportsFindRemote
+            _ = device.updateFindRemote(from: deviceInfo)
             device.supportsSuspend = deviceInfo.supportsSuspend
             device.supportsAirplay = deviceInfo.supportsAirplay
             device.supportsEthernet = deviceInfo.supportsEthernet
@@ -2571,18 +2577,24 @@ extension RoamDataHandler {
     }
 
     #if DEBUG
-        func loadTestDataForPreview() async throws {
-            try await loadTestData()
+        func loadTestDataForPreview(_ devices: [Device] = getTestingDevices()) async throws -> PreviewSnapshot {
+            precondition(runningInPreview && persistentDatabaseURL == nil)
+            try await loadTestData(devices: devices)
+            return PreviewSnapshot(
+                devices: devices,
+                apps: Dictionary(uniqueKeysWithValues: devices.map { ($0.id, requestDeviceApps(deviceId: $0.id)) }),
+                messages: requestMessages()
+            )
         }
     #endif
 
-    private func loadTestData() async throws {
+    private func loadTestData(devices: [Device]? = nil) async throws {
         // Clear existing data first
         try await clearData()
 
         #if DEBUG
             // Load test devices
-            let testDevices = getTestingDevices()
+            let testDevices = devices ?? getTestingDevices()
             var deviceIds: [String] = []
 
             for device in testDevices {
@@ -2634,7 +2646,7 @@ extension RoamDataHandler {
 
 public func inScreenshotTestingContext() -> Bool {
     #if DEBUG
-        return CommandLine.arguments.contains("-ScreenshotTesting")
+        return runningInPreview || CommandLine.arguments.contains("-ScreenshotTesting")
     #else
         return false
     #endif
