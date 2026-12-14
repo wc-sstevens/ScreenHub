@@ -9,6 +9,15 @@ Apple apps use, ported from `Shared/Backend` to C#.
 The Windows app is called ScreenHub and has its own logo (`assets/`). It does
 not use the Roam name or icon, which are trademarks of the upstream author.
 
+## Download
+
+Each release on the
+[Releases page](https://github.com/wc-sstevens/ScreenHub/releases) has a
+`ScreenHub-<version>-win-x64.zip`. Unzip it and run `ScreenHub.exe`; it is
+self-contained, so .NET does not need to be installed. Windows SmartScreen may
+warn about an unrecognised app on first launch, because the build is not
+code-signed. Choose "More info" and then "Run anyway".
+
 ## Features
 
 - SSDP discovery (`ST: roku:ecp`) on every active IPv4 adapter, plus adding a
@@ -56,7 +65,9 @@ dotnet publish src/ScreenHub.App -c Release -r win-x64 --self-contained true -p:
 ```
 
 The `Windows app` GitHub Actions workflow runs the tests and uploads this build
-as an artifact on every change under `windows/`.
+as an artifact on every change under `windows/`. Creating a tag named
+`windows-v<version>` (for example `windows-v0.1.0`) also publishes a GitHub
+release with the zipped build attached.
 
 Windows Firewall may ask to allow the app on first scan. Discovery needs
 inbound UDP replies on private networks.

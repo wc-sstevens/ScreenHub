@@ -1,4 +1,32 @@
-# Roam
+# Roam (ScreenHub fork)
+
+This is a fork of [msdrigg/roam](https://github.com/msdrigg/roam). It keeps the
+upstream Roam apps for Apple devices unchanged and adds **ScreenHub**, a Roku
+remote for Windows.
+
+## ScreenHub for Windows
+
+<img src="./windows/assets/screenhub-logo-512.png" alt="ScreenHub logo" width="96">
+
+A desktop Roku remote built with .NET 8 and WPF, using the same External Control
+Protocol as the Apple apps.
+
+*   Finds Roku devices on your network, or add one by IP or host name
+*   Full remote: power, home, back, D-pad, playback, volume, mute and TV inputs
+*   Keyboard control, typing text on the TV, and an app grid to launch channels
+*   Wake-on-LAN for TVs in deep standby
+*   Nested folders for organising many TVs, with search
+
+**Download:** get `ScreenHub-<version>-win-x64.zip` from the
+[Releases page](https://github.com/wc-sstevens/ScreenHub/releases), unzip it and
+run `ScreenHub.exe`. It is a single self-contained file, so .NET does not
+need to be installed. Building from source and the full feature list are in
+[`windows/README.md`](./windows/README.md).
+
+The Apple apps below are not released from this fork. Get them from the
+[App Store](https://apps.apple.com/us/app/roam/6469834197).
+
+## Upstream Roam
 
 A free Roku remote for your Apple devices, with no ads.
 
@@ -17,10 +45,6 @@ A free Roku remote for your Apple devices, with no ads.
 *   Small download (8 MB on iPhone, 6 MB on Mac) and opens instantly
 
 ![Roam on iPhone and Mac](./docs/static/img/screenshots.png)
-
-## Windows
-
-This fork adds a separate Windows desktop remote under [`windows/`](./windows/README.md), called ScreenHub and built with .NET 8 and WPF. It is not branded as Roam.
 
 ## Voice Search
 
