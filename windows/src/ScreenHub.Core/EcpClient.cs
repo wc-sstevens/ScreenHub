@@ -40,6 +40,43 @@ public sealed class EcpClient
         return KeypressResult.Sent;
     }
 
+    /// <summary>
+    /// Explicit power on, so a group of TVs never ends up half on and half off the way a
+    /// toggle can. A TV in deep standby does not answer, so fall back to Wake-on-LAN.
+    /// </summary>
+    public async Task<KeypressResult> PowerOnAsync(RokuDevice device, CancellationToken ct = default)
+    {
+        var result = await SendKeyAsync(device.Location, RemoteKey.PowerOn, TimeSpan.FromSeconds(1.5), ct);
+        if (result != KeypressResult.Failed)
+        {
+            return result;
+        }
+        var macs = device.Macs.ToList();
+        foreach (var mac in macs)
+        {
+            await WakeOnLan.SendAsync(mac, ct);
+        }
+        return macs.Count == 0 ? KeypressResult.Failed : KeypressResult.Sent;
+    }
+
+    public Task<KeypressResult> PowerOffAsync(RokuDevice device, CancellationToken ct = default) =>
+        SendKeyAsync(device.Location, RemoteKey.PowerOff, TimeSpan.FromSeconds(2), ct);
+
+    /// <summary>True when the device answers device-info, used for the online dot.</summary>
+    public async Task<bool> IsOnlineAsync(string location, CancellationToken ct = default)
+    {
+        using var cts = Timeout(TimeSpan.FromSeconds(1.5), ct);
+        try
+        {
+            using var response = await _http.GetAsync($"{Base(location)}query/device-info", HttpCompletionOption.ResponseHeadersRead, cts.Token);
+            return response.IsSuccessStatusCode || response.StatusCode == HttpStatusCode.Forbidden;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            return false;
+        }
+    }
+
     public async Task<KeypressResult> TypeTextAsync(string location, string text, CancellationToken ct = default)
     {
         foreach (var c in text)

@@ -2,42 +2,127 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="clr-namespace:ScreenHub.Core;assembly=ScreenHub.Core"
-        Title="ScreenHub" Icon="screenhub.ico" Width="980" Height="680" MinWidth="760" MinHeight="560"
-        WindowStartupLocation="CenterScreen" PreviewKeyDown="Window_PreviewKeyDown">
+        xmlns:local="clr-namespace:ScreenHub.App"
+        Title="ScreenHub" Icon="screenhub.ico" Width="1100" Height="720" MinWidth="820" MinHeight="600"
+        WindowStartupLocation="CenterScreen" PreviewKeyDown="Window_PreviewKeyDown"
+        Background="{StaticResource WindowBackground}" Foreground="{StaticResource TextPrimary}"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
   <Window.Resources>
+    <local:OnlineBrushConverter x:Key="OnlineBrush"/>
+    <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+    <DataTemplate DataType="{x:Type local:SectionLabel}">
+      <TextBlock Text="{Binding Text}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}"
+                 Margin="6,10,0,2" IsHitTestVisible="False"/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type local:GroupItem}">
+      <Grid Margin="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="44"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="&#xE8A9;" FontFamily="{StaticResource IconFont}" FontSize="26" VerticalAlignment="Center"
+                   Foreground="{StaticResource TextPrimary}"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+            <Ellipse Width="7" Height="7" Fill="{Binding IsOnline, Converter={StaticResource OnlineBrush}}" Margin="0,0,5,0"/>
+            <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
     <HierarchicalDataTemplate DataType="{x:Type core:FolderNode}" ItemsSource="{Binding Children}">
-      <StackPanel Orientation="Horizontal">
-        <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="#8A7A3A"/>
-        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-        <TextBlock Text="{Binding DeviceCount, StringFormat=' ({0})'}" Foreground="Gray"/>
+      <StackPanel Orientation="Horizontal" Margin="0,4,0,2">
+        <ToggleButton IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource AncestorType=TreeViewItem}}"
+                      Focusable="False" Cursor="Hand" Width="16" Height="16" Margin="0,0,4,0">
+          <ToggleButton.Template>
+            <ControlTemplate TargetType="ToggleButton">
+              <TextBlock x:Name="Chevron" Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                         Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Background="Transparent"/>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="Chevron" Property="Text" Value="&#xE70D;"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </ToggleButton.Template>
+        </ToggleButton>
+        <TextBlock Text="&#xE8B7;" FontFamily="{StaticResource IconFont}" Margin="0,0,6,0" VerticalAlignment="Center"
+                   Foreground="#C9A86A"/>
+        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding DeviceCount}" Foreground="{StaticResource TextSecondary}" Margin="6,0,0,0" FontSize="11" VerticalAlignment="Center"/>
       </StackPanel>
     </HierarchicalDataTemplate>
+
     <DataTemplate DataType="{x:Type core:RokuDevice}">
-      <StackPanel Orientation="Horizontal" ToolTip="{Binding Location}">
-        <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" Margin="0,0,6,0" VerticalAlignment="Center"/>
-        <TextBlock Text="{Binding Name}"/>
-      </StackPanel>
+      <Grid Margin="2" ToolTip="{Binding Location}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="44"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="28" VerticalAlignment="Center"
+                   Foreground="{StaticResource TextPrimary}"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+            <Ellipse Width="7" Height="7" Fill="{Binding IsOnline, Converter={StaticResource OnlineBrush}}" Margin="0,0,5,0"/>
+            <TextBlock Text="{Binding Host}" FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
     </DataTemplate>
+
+    <Style x:Key="SidebarItem" TargetType="TreeViewItem">
+      <Setter Property="IsExpanded" Value="True"/>
+      <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TreeViewItem">
+            <StackPanel>
+              <Border x:Name="Bd" CornerRadius="8" Padding="{TemplateBinding Padding}" Background="Transparent" Margin="0,1">
+                <ContentPresenter x:Name="PART_Header" ContentSource="Header"/>
+              </Border>
+              <ItemsPresenter x:Name="ItemsHost" Margin="12,0,0,0"/>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsExpanded" Value="False">
+                <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed"/>
+              </Trigger>
+              <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CardHover}"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CardSelected}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="ItemContainerStyle" Value="{DynamicResource SidebarItem}"/>
+    </Style>
   </Window.Resources>
 
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="300" MinWidth="220"/>
+      <ColumnDefinition Width="280" MinWidth="230" MaxWidth="420"/>
       <ColumnDefinition Width="Auto"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="*"/>
-      <RowDefinition Height="Auto"/>
-    </Grid.RowDefinitions>
 
-    <!-- Device tree -->
-    <DockPanel Grid.Column="0" Background="{StaticResource Panel}">
-      <StackPanel DockPanel.Dock="Top" Margin="10">
-        <TextBlock Text="Devices" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
-        <Grid>
-          <TextBox x:Name="SearchBox" Padding="4" TextChanged="SearchBox_TextChanged"/>
-          <TextBlock Text="Search TVs or folders" Foreground="Gray" Margin="7,4,0,0" IsHitTestVisible="False">
+    <!-- Sidebar -->
+    <Border Grid.Column="0" Background="{StaticResource SidebarFill}" CornerRadius="10" Margin="8,8,0,8"
+            BorderBrush="#33FFFFFF" BorderThickness="0.5">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="10,10,10,4">
+          <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" Padding="28,5,8,5"/>
+          <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource TextSecondary}"
+                     Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" FontSize="12"/>
+          <TextBlock Text="Search" Foreground="{StaticResource TextSecondary}" Margin="30,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
             <TextBlock.Style>
               <Style TargetType="TextBlock">
                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -50,119 +135,163 @@
             </TextBlock.Style>
           </TextBlock>
         </Grid>
-      </StackPanel>
-      <WrapPanel DockPanel.Dock="Bottom" Margin="8">
-        <Button Content="Scan network" Padding="8,4" Margin="2" Click="Scan_Click" x:Name="ScanButton"/>
-        <Button Content="Add by IP" Padding="8,4" Margin="2" Click="AddByIp_Click"/>
-        <Button Content="New folder" Padding="8,4" Margin="2" Click="NewFolder_Click"/>
-      </WrapPanel>
-      <TreeView x:Name="DeviceTree" Margin="8,0" BorderThickness="0" Background="Transparent"
-                SelectedItemChanged="DeviceTree_SelectedItemChanged"
-                PreviewMouseRightButtonDown="DeviceTree_PreviewMouseRightButtonDown">
-        <TreeView.ItemContainerStyle>
-          <Style TargetType="TreeViewItem">
-            <Setter Property="IsExpanded" Value="True"/>
-            <Setter Property="Padding" Value="2,3"/>
-          </Style>
-        </TreeView.ItemContainerStyle>
-        <TreeView.ContextMenu>
-          <ContextMenu x:Name="TreeMenu" Opened="TreeMenu_Opened">
-            <MenuItem x:Name="MenuMove" Header="Move to folder..." Click="MoveToFolder_Click"/>
-            <MenuItem x:Name="MenuRenameDevice" Header="Rename device..." Click="RenameDevice_Click"/>
-            <MenuItem x:Name="MenuRemoveDevice" Header="Remove device" Click="RemoveDevice_Click"/>
-            <MenuItem x:Name="MenuNewSubfolder" Header="New subfolder..." Click="NewSubfolder_Click"/>
-            <MenuItem x:Name="MenuRenameFolder" Header="Rename folder..." Click="RenameFolder_Click"/>
-            <MenuItem x:Name="MenuDeleteFolder" Header="Delete folder (keeps its TVs)" Click="DeleteFolder_Click"/>
-          </ContextMenu>
-        </TreeView.ContextMenu>
-      </TreeView>
-    </DockPanel>
 
-    <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Stretch" Background="#E2E0EA"/>
+        <Border DockPanel.Dock="Bottom" BorderBrush="#22FFFFFF" BorderThickness="0,0.5,0,0" Padding="6">
+          <Button x:Name="AddButton" Style="{StaticResource QuietButton}" Click="AddButton_Click" HorizontalAlignment="Stretch">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" FontSize="12"/>
+              <TextBlock Text="Add device, folder or group"/>
+            </StackPanel>
+            <Button.ContextMenu>
+              <ContextMenu x:Name="AddMenu">
+                <MenuItem Header="Scan network for TVs" Click="Scan_Click"/>
+                <MenuItem Header="Add TV by IP address..." Click="AddByIp_Click"/>
+                <Separator/>
+                <MenuItem Header="New folder..." Click="NewFolder_Click"/>
+                <MenuItem Header="New group..." Click="NewGroup_Click"/>
+              </ContextMenu>
+            </Button.ContextMenu>
+          </Button>
+        </Border>
+
+        <TreeView x:Name="DeviceTree" Margin="6,0" BorderThickness="0" Background="Transparent"
+                  ItemContainerStyle="{StaticResource SidebarItem}"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  SelectedItemChanged="DeviceTree_SelectedItemChanged"
+                  PreviewMouseRightButtonDown="DeviceTree_PreviewMouseRightButtonDown">
+          <TreeView.ContextMenu>
+            <ContextMenu x:Name="TreeMenu" Opened="TreeMenu_Opened">
+              <MenuItem x:Name="MenuAddToGroup" Header="Add to group"/>
+              <MenuItem x:Name="MenuMove" Header="Move to folder..." Click="MoveToFolder_Click"/>
+              <MenuItem x:Name="MenuRenameDevice" Header="Rename..." Click="RenameDevice_Click"/>
+              <MenuItem x:Name="MenuRemoveDevice" Header="Remove TV" Click="RemoveDevice_Click"/>
+              <MenuItem x:Name="MenuNewSubfolder" Header="New subfolder..." Click="NewSubfolder_Click"/>
+              <MenuItem x:Name="MenuRenameFolder" Header="Rename folder..." Click="RenameFolder_Click"/>
+              <MenuItem x:Name="MenuDeleteFolder" Header="Delete folder (keeps its TVs)" Click="DeleteFolder_Click"/>
+              <MenuItem x:Name="MenuEditGroup" Header="Edit group..." Click="EditGroup_Click"/>
+              <MenuItem x:Name="MenuDeleteGroup" Header="Delete group (keeps its TVs)" Click="DeleteGroup_Click"/>
+            </ContextMenu>
+          </TreeView.ContextMenu>
+        </TreeView>
+      </DockPanel>
+    </Border>
+
+    <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent"/>
 
     <!-- Remote -->
-    <Grid Grid.Column="2" Margin="16">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="*"/>
-      </Grid.ColumnDefinitions>
+    <Grid Grid.Column="2" Margin="0,18,16,10">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
-      <StackPanel Grid.ColumnSpan="2" Margin="0,0,0,12">
-        <TextBlock x:Name="DeviceTitle" Text="No device selected" FontSize="22" FontWeight="SemiBold"/>
-        <TextBlock x:Name="DeviceSubtitle" Foreground="Gray" Text="Scan the network or add a TV by IP address."/>
+      <StackPanel HorizontalAlignment="Center">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+          <Ellipse x:Name="HeaderDot" Width="8" Height="8" Fill="{StaticResource Offline}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DeviceTitle" Text="No TV selected" FontWeight="SemiBold" FontSize="14"/>
+        </StackPanel>
+        <TextBlock x:Name="DeviceSubtitle" HorizontalAlignment="Center" FontSize="11" Margin="0,3,0,0"
+                   Foreground="{StaticResource TextSecondary}" Text="Scan the network or add a TV by IP address."/>
       </StackPanel>
 
-      <StackPanel Grid.Row="1" Grid.Column="0" x:Name="RemotePanel" IsEnabled="False" Width="250">
-        <UniformGrid Columns="3">
-          <Button Style="{StaticResource IconButton}" Content="&#xE7E8;" ToolTip="Power (P)" Tag="Power" Click="Key_Click" Foreground="#C42B1C"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE72B;" ToolTip="Back (Esc)" Tag="Back" Click="Key_Click"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE80F;" ToolTip="Home (H)" Tag="Home" Click="Key_Click"/>
-        </UniformGrid>
-        <Grid Margin="0,10">
+      <StackPanel Grid.Row="2" x:Name="RemotePanel" IsEnabled="False" HorizontalAlignment="Center">
+        <!-- Device row: back, power toggle, home. Group row: back, on, off, home. -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+          <Button Style="{StaticResource RemoteKey}" Content="&#xE72B;" ToolTip="Back (Esc)" Tag="Back" Click="Key_Click"/>
+          <Button x:Name="PowerButton" Style="{StaticResource PowerKey}" Content="&#xE7E8;" ToolTip="Power (P)" Tag="Power" Click="Key_Click"/>
+          <Button x:Name="GroupOnButton" Style="{StaticResource PowerOnKey}" Content="&#xE7E8;" ToolTip="Turn all on" Tag="PowerOn" Click="Key_Click" Visibility="Collapsed"/>
+          <Button x:Name="GroupOffButton" Style="{StaticResource PowerKey}" Content="&#xE7E8;" ToolTip="Turn all off" Tag="PowerOff" Click="Key_Click" Visibility="Collapsed"/>
+          <Button Style="{StaticResource RemoteKey}" Content="&#xE80F;" ToolTip="Home (H)" Tag="Home" Click="Key_Click"/>
+        </StackPanel>
+
+        <Grid HorizontalAlignment="Center" Margin="0,22,0,22">
           <Grid.ColumnDefinitions>
             <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
           </Grid.ColumnDefinitions>
           <Grid.RowDefinitions>
             <RowDefinition/><RowDefinition/><RowDefinition/>
           </Grid.RowDefinitions>
-          <Button Grid.Column="1" Grid.Row="0" Style="{StaticResource IconButton}" Content="&#xE70E;" ToolTip="Up (arrow)" Tag="Up" Click="Key_Click"/>
-          <Button Grid.Column="0" Grid.Row="1" Style="{StaticResource IconButton}" Content="&#xE76B;" ToolTip="Left (arrow)" Tag="Left" Click="Key_Click"/>
-          <Button Grid.Column="1" Grid.Row="1" Style="{StaticResource RemoteButton}" Content="OK" FontWeight="Bold" ToolTip="Select (Enter)" Tag="Select" Click="Key_Click" Background="{StaticResource Accent}" Foreground="White"/>
-          <Button Grid.Column="2" Grid.Row="1" Style="{StaticResource IconButton}" Content="&#xE76C;" ToolTip="Right (arrow)" Tag="Right" Click="Key_Click"/>
-          <Button Grid.Column="1" Grid.Row="2" Style="{StaticResource IconButton}" Content="&#xE70D;" ToolTip="Down (arrow)" Tag="Down" Click="Key_Click"/>
+          <Button Grid.Column="1" Grid.Row="0" Style="{StaticResource RemoteKey}" Content="&#xE70E;" ToolTip="Up" Tag="Up" Click="Key_Click"/>
+          <Button Grid.Column="0" Grid.Row="1" Style="{StaticResource RemoteKey}" Content="&#xE76B;" ToolTip="Left" Tag="Left" Click="Key_Click"/>
+          <Button Grid.Column="1" Grid.Row="1" Style="{StaticResource RemoteKey}" Content="Ok" FontFamily="Segoe UI" FontSize="13" ToolTip="Select (Enter)" Tag="Select" Click="Key_Click"/>
+          <Button Grid.Column="2" Grid.Row="1" Style="{StaticResource RemoteKey}" Content="&#xE76C;" ToolTip="Right" Tag="Right" Click="Key_Click"/>
+          <Button Grid.Column="1" Grid.Row="2" Style="{StaticResource RemoteKey}" Content="&#xE70D;" ToolTip="Down" Tag="Down" Click="Key_Click"/>
         </Grid>
-        <UniformGrid Columns="3">
-          <Button Style="{StaticResource IconButton}" Content="&#xE72C;" ToolTip="Instant replay" Tag="InstantReplay" Click="Key_Click"/>
-          <Button Style="{StaticResource RemoteButton}" Content="✱" ToolTip="Options (*)" Tag="Info" Click="Key_Click"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE721;" ToolTip="Search" Tag="Search" Click="Key_Click"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xEB9E;" ToolTip="Rewind (,)" Tag="Rev" Click="Key_Click"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE768;" ToolTip="Play/Pause (Space)" Tag="Play" Click="Key_Click"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xEB9D;" ToolTip="Fast forward (.)" Tag="Fwd" Click="Key_Click"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE992;" ToolTip="Volume down (-)" Tag="VolumeDown" Click="Key_Click"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE74F;" ToolTip="Mute (M)" Tag="VolumeMute" Click="Key_Click"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE995;" ToolTip="Volume up (+)" Tag="VolumeUp" Click="Key_Click"/>
+
+        <UniformGrid Columns="3" HorizontalAlignment="Center">
+          <Button Style="{StaticResource RemoteKey}" Content="&#xE7A7;" ToolTip="Instant replay" Tag="InstantReplay" Click="Key_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Content="✱" FontFamily="Segoe UI Symbol" ToolTip="Options (*)" Tag="Info" Click="Key_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Content="&#xE765;" ToolTip="Type on the TV (K)" Click="Keyboard_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Content="&#xEB9E;" ToolTip="Rewind (,)" Tag="Rev" Click="Key_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Content="&#xE768;" ToolTip="Play/Pause (Space)" Tag="Play" Click="Key_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Content="&#xEB9D;" ToolTip="Fast forward (.)" Tag="Fwd" Click="Key_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Content="&#xE993;" ToolTip="Volume down (-)" Tag="VolumeDown" Click="Key_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Content="&#xE74F;" ToolTip="Mute (M)" Tag="VolumeMute" Click="Key_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Content="&#xE995;" ToolTip="Volume up (+)" Tag="VolumeUp" Click="Key_Click"/>
         </UniformGrid>
-        <TextBlock Text="Type on the TV" Margin="4,14,4,4" FontWeight="SemiBold"/>
-        <DockPanel Margin="4,0">
-          <Button DockPanel.Dock="Right" Content="Send" Padding="10,4" Margin="6,0,0,0" Click="SendText_Click"/>
-          <TextBox x:Name="TextEntry" Padding="4" KeyDown="TextEntry_KeyDown"/>
-        </DockPanel>
-        <WrapPanel Margin="0,8,0,0" x:Name="InputsPanel" Visibility="Collapsed">
-          <Button Style="{StaticResource RemoteButton}" Content="HDMI 1" Tag="InputHDMI1" Click="Key_Click"/>
-          <Button Style="{StaticResource RemoteButton}" Content="HDMI 2" Tag="InputHDMI2" Click="Key_Click"/>
-          <Button Style="{StaticResource RemoteButton}" Content="HDMI 3" Tag="InputHDMI3" Click="Key_Click"/>
-          <Button Style="{StaticResource RemoteButton}" Content="Tuner" Tag="InputTuner" Click="Key_Click"/>
-        </WrapPanel>
+
+        <StackPanel x:Name="InputsPanel" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0" Visibility="Collapsed">
+          <Button Style="{StaticResource RemoteKey}" Width="56" Content="HDMI 1" FontFamily="Segoe UI" FontSize="11" Tag="InputHDMI1" Click="Key_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Width="56" Content="HDMI 2" FontFamily="Segoe UI" FontSize="11" Tag="InputHDMI2" Click="Key_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Width="56" Content="HDMI 3" FontFamily="Segoe UI" FontSize="11" Tag="InputHDMI3" Click="Key_Click"/>
+          <Button Style="{StaticResource RemoteKey}" Width="56" Content="Tuner" FontFamily="Segoe UI" FontSize="11" Tag="InputTuner" Click="Key_Click"/>
+        </StackPanel>
+
+        <Grid x:Name="KeyboardPanel" Width="300" Margin="0,12,0,0" Visibility="Collapsed">
+          <TextBox x:Name="TextEntry" KeyDown="TextEntry_KeyDown" Padding="8,5,36,5"/>
+          <Button Style="{StaticResource QuietButton}" HorizontalAlignment="Right" Padding="8,4" Click="SendText_Click" ToolTip="Send">
+            <TextBlock Text="&#xE724;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource Glyph}"/>
+          </Button>
+        </Grid>
       </StackPanel>
 
-      <DockPanel Grid.Row="1" Grid.Column="1" Margin="20,0,0,0">
-        <TextBlock DockPanel.Dock="Top" Text="Apps" FontWeight="SemiBold" FontSize="16" Margin="4,0,0,6"/>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <ItemsControl x:Name="AppsList">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <Button Width="110" Height="96" Margin="4" Click="App_Click" Tag="{Binding Id}" ToolTip="{Binding Name}" Background="White" BorderBrush="#D7D4E5" Focusable="False">
-                  <StackPanel>
-                    <Image Source="{Binding Icon}" Height="50" Stretch="Uniform"/>
-                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" TextAlignment="Center" Margin="2,4,2,0"/>
+      <ItemsControl Grid.Row="4" x:Name="AppsList" HorizontalAlignment="Center" MaxWidth="760" Margin="0,0,0,8">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center"/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Button Click="App_Click" Tag="{Binding Id}" ToolTip="{Binding Name}" Focusable="False" Cursor="Hand" Margin="5,4" Width="62">
+              <Button.Template>
+                <ControlTemplate TargetType="Button">
+                  <StackPanel x:Name="Root" Background="Transparent">
+                    <Grid Width="54" Height="40">
+                      <Border CornerRadius="7" Background="#3A3844">
+                        <TextBlock Text="{Binding Initials}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                      </Border>
+                      <Border CornerRadius="7">
+                        <Border.Background>
+                          <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill"/>
+                        </Border.Background>
+                      </Border>
+                    </Grid>
+                    <TextBlock Text="{Binding Name}" FontSize="10" Foreground="{StaticResource TextSecondary}" TextAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
                   </StackPanel>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </ScrollViewer>
-      </DockPanel>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                      <Setter TargetName="Root" Property="Opacity" Value="0.8"/>
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                      <Setter TargetName="Root" Property="Opacity" Value="0.6"/>
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Button.Template>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
     </Grid>
 
-    <Border Grid.Row="1" Grid.ColumnSpan="3" Background="#ECEAF3" Padding="10,4">
-      <TextBlock x:Name="StatusText" Text="Ready"/>
+    <!-- Toast for command results and errors -->
+    <Border Grid.Column="2" x:Name="Toast" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,16,6"
+            Background="#E62B2A31" CornerRadius="8" Padding="12,6" Opacity="0" IsHitTestVisible="False">
+      <TextBlock x:Name="StatusText" Foreground="{StaticResource TextPrimary}" FontSize="12" TextWrapping="Wrap" MaxWidth="560"/>
     </Border>
   </Grid>
 </Window>

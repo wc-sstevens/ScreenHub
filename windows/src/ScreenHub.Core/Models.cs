@@ -1,3 +1,7 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
+
 namespace ScreenHub.Core;
 
 public enum KeypressResult
@@ -10,8 +14,38 @@ public enum KeypressResult
 
 public sealed record RokuApp(string Id, string Name, string? Type, string? Version);
 
-public sealed class RokuDevice
+public sealed class RokuDevice : INotifyPropertyChanged
 {
+    private bool? _isOnline;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Null until the first reachability check finishes.</summary>
+    [JsonIgnore]
+    public bool? IsOnline
+    {
+        get => _isOnline;
+        set
+        {
+            if (_isOnline != value)
+            {
+                _isOnline = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    [JsonIgnore]
+    public string Host => Uri.TryCreate(Location, UriKind.Absolute, out var uri) ? uri.Host : Location;
+
+    public void NotifyChanged() => OnPropertyChanged(string.Empty);
+
+    private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+    /// <summary>Stable id used by groups, since a device's address can change.</summary>
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
     /// <summary>Base ECP URL with a trailing slash, for example <c>http://192.168.1.20:8060/</c>.</summary>
     public string Location { get; set; } = "";
     public string Name { get; set; } = "";
@@ -55,6 +89,16 @@ public sealed class RokuDevice
         uri.Path = "/";
         return uri.Uri.ToString();
     }
+}
+
+/// <summary>TVs controlled together, for example the screens of a video wall.</summary>
+public sealed class TvGroup
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Name { get; set; } = "";
+    public List<string> DeviceIds { get; set; } = new();
+
+    public override string ToString() => Name;
 }
 
 public sealed record DeviceInfo

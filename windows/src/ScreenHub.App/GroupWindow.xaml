@@ -1,0 +1,35 @@
+<Window x:Class="ScreenHub.App.GroupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="440" Height="520" ResizeMode="CanResize" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="#1F1E24" Foreground="{StaticResource TextPrimary}">
+  <DockPanel Margin="20">
+    <StackPanel DockPanel.Dock="Top">
+      <TextBlock Text="Group name" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,6"/>
+      <TextBox x:Name="NameBox"/>
+      <TextBlock Text="TVs in this group. Commands and power go to all of them at once."
+                 TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" Margin="0,16,0,6"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button Content="Cancel" IsCancel="True" Style="{StaticResource QuietButton}" Margin="0,0,8,0" Padding="16,6"/>
+      <Button Content="Save" IsDefault="True" Style="{StaticResource AccentButton}" Click="Save_Click"/>
+    </StackPanel>
+    <Border Background="{StaticResource FieldFill}" CornerRadius="8" BorderBrush="{StaticResource FieldBorder}" BorderThickness="1">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ItemsControl x:Name="DeviceList" Margin="6">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <CheckBox IsChecked="{Binding IsChecked}" Margin="6,5" VerticalContentAlignment="Center">
+                <StackPanel Margin="4,0,0,0">
+                  <TextBlock Text="{Binding Device.Name}" Foreground="{StaticResource TextPrimary}"/>
+                  <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                </StackPanel>
+              </CheckBox>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+  </DockPanel>
+</Window>
