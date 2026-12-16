@@ -43,6 +43,7 @@ public sealed class DeviceStore
             {
                 Devices = file?.Devices ?? new List<RokuDevice>(),
                 Folders = file?.Folders ?? new List<string>(),
+                Groups = file?.Groups ?? new List<TvGroup>(),
                 Selected = file?.Selected,
             };
         }
@@ -56,7 +57,7 @@ public sealed class DeviceStore
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
         var tmp = _path + ".tmp";
-        var file = new StoreFile { Devices = state.Devices, Folders = state.Folders, Selected = state.Selected };
+        var file = new StoreFile { Devices = state.Devices, Folders = state.Folders, Groups = state.Groups, Selected = state.Selected };
         File.WriteAllText(tmp, JsonSerializer.Serialize(file, Options));
         File.Move(tmp, _path, overwrite: true);
     }
@@ -73,8 +74,11 @@ public sealed class DeviceStore
         }
     }
 
-    public void Save(IEnumerable<RokuDevice> devices, string? selectedLocation) =>
-        SaveState(new StoreState { Devices = devices.ToList(), Folders = LoadState().Folders, Selected = selectedLocation });
+    public void Save(IEnumerable<RokuDevice> devices, string? selectedLocation)
+    {
+        var previous = LoadState();
+        SaveState(new StoreState { Devices = devices.ToList(), Folders = previous.Folders, Groups = previous.Groups, Selected = selectedLocation });
+    }
 
     /// <summary>Adds or updates a device, matching on UDN, then serial number, then location.</summary>
     public static void Merge(List<RokuDevice> devices, RokuDevice incoming)
@@ -107,6 +111,7 @@ public sealed class DeviceStore
     {
         public List<RokuDevice> Devices { get; set; } = new();
         public List<string> Folders { get; set; } = new();
+        public List<TvGroup> Groups { get; set; } = new();
         public string? Selected { get; set; }
     }
 }
@@ -116,5 +121,20 @@ public sealed class StoreState
     public List<RokuDevice> Devices { get; set; } = new();
     /// <summary>Folders the user created, including empty ones.</summary>
     public List<string> Folders { get; set; } = new();
+    public List<TvGroup> Groups { get; set; } = new();
+    /// <summary>Id of the selected device or group.</summary>
     public string? Selected { get; set; }
+
+    public IEnumerable<RokuDevice> MembersOf(TvGroup group) =>
+        group.DeviceIds.Select(id => Devices.FirstOrDefault(d => d.Id == id)).Where(d => d is not null).Select(d => d!);
+
+    /// <summary>Drops group members whose device was removed.</summary>
+    public void PruneGroups()
+    {
+        var ids = Devices.Select(d => d.Id).ToHashSet();
+        foreach (var group in Groups)
+        {
+            group.DeviceIds.RemoveAll(id => !ids.Contains(id));
+        }
+    }
 }
